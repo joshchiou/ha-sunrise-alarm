@@ -1,0 +1,44 @@
+# Example automation: call sunrise_alarm at a fixed time each morning.
+# Copy this into your automations.yaml and adjust light_entity and trigger time.
+# All fields beyond light_entity are optional — shown here with their defaults.
+
+- id: sunrise_alarm_bedroom
+  alias: "Morning Sunrise — Bedroom"
+  description: >-
+    Triggers a perceptual sunrise ramp on the bedroom lamp each weekday morning.
+    Uses sunrise_alarm script with fully annotated parameters.
+  triggers:
+    - trigger: time
+      at: "06:30:00"
+  conditions:
+    # Optional: only run on workdays
+    - condition: state
+      entity_id: binary_sensor.workday_sensor
+      state: "on"
+  actions:
+    - action: script.sunrise_alarm
+      data:
+        # Required: the light to control
+        light_entity: light.bedroom_lamp
+
+        # Duration and resolution
+        duration_minutes: 30    # Total ramp length (minutes)
+        steps: 30               # Discrete steps — one per minute at default
+
+        # Brightness endpoints (exponential curve between these)
+        start_brightness_pct: 1   # Nearly invisible start
+        end_brightness_pct: 30    # Bright enough to wake, not harsh
+
+        # Phase 1: HS color (red → warm orange-yellow)
+        start_hue: 0              # 0 = red
+        start_saturation: 100     # Full saturation
+        end_hue: 35               # Warm orange-yellow, visually close to 2700K
+        end_saturation: 20        # Near-neutral — blends into CT
+
+        # Phase split
+        crossover_pct: 65         # Switch HS→CT at 65% through the ramp (step 20 of 30)
+
+        # Phase 2: Color temperature (warm white → daylight)
+        start_ct_k: 2700          # Warm white at crossover — matches end_hue/end_saturation
+        end_ct_k: 4000            # Neutral daylight white at end
+  mode: single
