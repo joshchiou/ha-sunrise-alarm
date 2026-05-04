@@ -125,6 +125,16 @@ sunrise_alarm:
     _end_ct_k: "{{ end_ct_k | default(4000) | int }}"
     _step_seconds: "{{ (_duration_minutes * 60 / _steps) | round(1) }}"
     _crossover_step: "{{ (_crossover_pct / 100 * _steps) | round(0) | int }}"
-  sequence: []
+  sequence:
+    - repeat:
+        count: "{{ _steps }}"
+        sequence:
+          - variables:
+              _i: "{{ repeat.index | int }}"
+          - variables:
+              _brightness: >-
+                {{ (_start_brightness_pct *
+                   (_end_brightness_pct / _start_brightness_pct) **
+                   ((_i - 1) | float / (_steps - 1))) | round(0) | int }}
   mode: single
   max_exceeded: silent
