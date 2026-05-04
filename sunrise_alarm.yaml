@@ -1,0 +1,130 @@
+sunrise_alarm:
+  alias: Sunrise Alarm
+  description: >-
+    Perceptual sunrise wake-up ramp for bulbs supporting HS color and color
+    temperature modes. Uses an exponential brightness curve that matches human
+    light perception. Ramps from HS color (red → warm yellow) then crosses over
+    to color temperature (warm → daylight white).
+  fields:
+    light_entity:
+      description: Entity ID of the light to control
+      example: light.bedroom_lamp
+      required: true
+      selector:
+        entity:
+          domain: light
+    duration_minutes:
+      description: Total ramp duration in minutes
+      example: 30
+      default: 30
+      selector:
+        number:
+          min: 1
+          max: 120
+          unit_of_measurement: min
+    steps:
+      description: Number of discrete steps (one per minute at the default 30/30)
+      example: 30
+      default: 30
+      selector:
+        number:
+          min: 5
+          max: 120
+    start_brightness_pct:
+      description: Starting brightness %
+      example: 1
+      default: 1
+      selector:
+        number:
+          min: 1
+          max: 50
+          unit_of_measurement: "%"
+    end_brightness_pct:
+      description: Ending brightness %
+      example: 30
+      default: 30
+      selector:
+        number:
+          min: 5
+          max: 100
+          unit_of_measurement: "%"
+    start_hue:
+      description: Starting hue in degrees (0 = red, 120 = green, 240 = blue)
+      example: 0
+      default: 0
+      selector:
+        number:
+          min: 0
+          max: 360
+    start_saturation:
+      description: Starting saturation %
+      example: 100
+      default: 100
+      selector:
+        number:
+          min: 0
+          max: 100
+          unit_of_measurement: "%"
+    end_hue:
+      description: Hue at the HS→CT crossover point (35 = warm orange-yellow, visually close to 2700K)
+      example: 35
+      default: 35
+      selector:
+        number:
+          min: 0
+          max: 360
+    end_saturation:
+      description: Saturation at the HS→CT crossover point (keep low to blend with CT)
+      example: 20
+      default: 20
+      selector:
+        number:
+          min: 0
+          max: 100
+          unit_of_measurement: "%"
+    crossover_pct:
+      description: "Percentage through the ramp at which HS color switches to color temperature"
+      example: 65
+      default: 65
+      selector:
+        number:
+          min: 10
+          max: 90
+          unit_of_measurement: "%"
+    start_ct_k:
+      description: Color temperature in Kelvin at the crossover point
+      example: 2700
+      default: 2700
+      selector:
+        number:
+          min: 2000
+          max: 6500
+          step: 100
+          unit_of_measurement: K
+    end_ct_k:
+      description: Color temperature in Kelvin at the end of the ramp
+      example: 4000
+      default: 4000
+      selector:
+        number:
+          min: 2000
+          max: 6500
+          step: 100
+          unit_of_measurement: K
+  variables:
+    _duration_minutes: "{{ duration_minutes | default(30) | float }}"
+    _steps: "{{ steps | default(30) | int }}"
+    _start_brightness_pct: "{{ start_brightness_pct | default(1) | float }}"
+    _end_brightness_pct: "{{ end_brightness_pct | default(30) | float }}"
+    _start_hue: "{{ start_hue | default(0) | float }}"
+    _start_saturation: "{{ start_saturation | default(100) | float }}"
+    _end_hue: "{{ end_hue | default(35) | float }}"
+    _end_saturation: "{{ end_saturation | default(20) | float }}"
+    _crossover_pct: "{{ crossover_pct | default(65) | float }}"
+    _start_ct_k: "{{ start_ct_k | default(2700) | int }}"
+    _end_ct_k: "{{ end_ct_k | default(4000) | int }}"
+    _step_seconds: "{{ (_duration_minutes * 60 / _steps) | round(1) }}"
+    _crossover_step: "{{ (_crossover_pct / 100 * _steps) | round(0) | int }}"
+  sequence: []
+  mode: single
+  max_exceeded: silent
