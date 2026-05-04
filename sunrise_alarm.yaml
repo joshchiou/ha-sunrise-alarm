@@ -164,5 +164,10 @@ sunrise_alarm:
                   brightness_pct: "{{ _brightness }}"
                   color_temp_kelvin: "{{ _ct }}"
                   transition: "{{ _step_seconds }}"
+          - delay:
+              seconds: "{{ _step_seconds }}"
+          - if: "{{ is_state(light_entity, 'off') }}"
+            then:
+              - stop: "Light turned off — sunrise cancelled"
   mode: single
   max_exceeded: silent
