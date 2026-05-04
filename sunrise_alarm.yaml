@@ -136,5 +136,21 @@ sunrise_alarm:
                 {{ (_start_brightness_pct *
                    (_end_brightness_pct / _start_brightness_pct) **
                    ((_i - 1) | float / (_steps - 1))) | round(0) | int }}
+          - variables:
+              _hs_t: "{{ _i | float / _crossover_step }}"
+          - variables:
+              _hue: "{{ (_start_hue + (_end_hue - _start_hue) * _hs_t) | round(1) }}"
+              _sat: "{{ (_start_saturation + (_end_saturation - _start_saturation) * _hs_t) | round(1) }}"
+          - if: "{{ _i <= _crossover_step }}"
+            then:
+              - action: light.turn_on
+                target:
+                  entity_id: "{{ light_entity }}"
+                data:
+                  brightness_pct: "{{ _brightness }}"
+                  hs_color:
+                    - "{{ _hue }}"
+                    - "{{ _sat }}"
+                  transition: "{{ _step_seconds }}"
   mode: single
   max_exceeded: silent
